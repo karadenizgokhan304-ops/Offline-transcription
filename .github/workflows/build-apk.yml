@@ -19,11 +19,13 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Gradle yetkisi ver
-        run: chmod +x gradlew
+      - name: Gradle kur
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
       - name: Release APK derle
-        run: ./gradlew assembleRelease
+        run: gradle assembleRelease
 
       - name: APK imzala
         id: sign_app
@@ -40,3 +42,4 @@ jobs:
         with:
           name: signed-release-apk
           path: ${{ steps.sign_app.outputs.signedReleaseFile }}
+
