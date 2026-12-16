@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Offline Çevir</string>
+    <string name="accessibility_service_desc">Ekrandaki İngilizce yazıları galeriye kaydetmeden anlık yakalayıp internetsiz Türkçeye çevirmek ve 2 parmakla sayfayı kaydırmak için kullanılır.</string>
+</resources>
