@@ -1,0 +1,42 @@
+name: Build & Sign Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodu çek
+        uses: actions/checkout@v4
+
+      - name: JDK 17 kur
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Gradle yetkisi ver
+        run: chmod +x gradlew
+
+      - name: Release APK derle
+        run: ./gradlew assembleRelease
+
+      - name: APK imzala
+        id: sign_app
+        uses: r0adkll/sign-android-release@v1
+        with:
+          releaseDirectory: app/build/outputs/apk/release
+          signingKeyBase64: ${{ secrets.SIGNING_KEY }}
+          alias: ${{ secrets.KEY_ALIAS }}
+          keyStorePassword: ${{ secrets.KEY_STORE_PASSWORD }}
+          keyPassword: ${{ secrets.KEY_PASSWORD }}
+
+      - name: İmzalı APK dosyasını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-release-apk
+          path: ${{ steps.sign_app.outputs.signedReleaseFile }}
