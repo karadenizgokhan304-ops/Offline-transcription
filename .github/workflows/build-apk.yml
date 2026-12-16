@@ -3,7 +3,11 @@ name: Build & Sign Android APK
 on:
   push:
     branches: [ "main" ]
+    tags: [ "v*" ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -44,6 +48,22 @@ jobs:
             --key-pass env:KEY_PASSWORD \
             --out app-release-signed.apk aligned.apk
           rm -f release-key.jks aligned.apk
+
+      - name: Sürüm etiketini belirle
+        id: get_tag
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            echo "tag=${{ github.ref_name }}" >> $GITHUB_OUTPUT
+          else
+            echo "tag=v1.0.${{ github.run_number }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: GitHub Releases'a yükle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.get_tag.outputs.tag }}
+          name: Release ${{ steps.get_tag.outputs.tag }}
+          files: app-release-signed.apk
 
       - name: İmzalı APK dosyasını yükle
         uses: actions/upload-artifact@v4
